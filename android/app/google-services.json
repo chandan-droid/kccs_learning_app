@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "238100947785",
+    "project_id": "kccs-learning",
+    "storage_bucket": "kccs-learning.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:238100947785:android:b8af0cbac0276a204bb098",
+        "android_client_info": {
+          "package_name": "com.kccs.kccs_learning_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIJLqxQ9vZ0MHDFC_h31_iEi1b_6gtSBI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
