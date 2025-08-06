@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../models/video_model.dart';
 
-class VideoTile extends StatelessWidget {
+class FreeVideoTile extends StatelessWidget {
   final Video video;
 
-  const VideoTile({
+  const FreeVideoTile({
     super.key,
     required this.video,
   });

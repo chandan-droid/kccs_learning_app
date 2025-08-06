@@ -9,15 +9,18 @@ class VideoProvider extends ChangeNotifier{
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
 
-  List<Video> videos = [];
   Video? selectedVideo;
+  List<Video> allVideos = []; // All videos
+  Map<String, List<Video>> subjectVideos = {}; // subjectId -> videos
+  List<Video> currentSubjectVideos = [];
+
   bool isLoading = false;
 
-  List<Video> get _videos => videos;
-  Video? get _selectedVideo => selectedVideo;
-  bool get _isLoading => isLoading;
+  List<Video> get freeVideos =>
+      allVideos.where((v) => !v.isPaid).toList();
 
-  //fetch all videos
+  List<Video> get videos => currentSubjectVideos;
+
   Future<void> fetchAllVideos() async {
     isLoading = true;
     notifyListeners();
@@ -28,18 +31,71 @@ class VideoProvider extends ChangeNotifier{
           .orderBy('createdAt', descending: true)
           .get();
 
-      videos = snapshot.docs
+      allVideos = snapshot.docs
           .map((doc) => Video.fromJson(doc.data(), doc.id))
           .toList();
+
+      // Group by subject
+      subjectVideos.clear();
+      for (var video in allVideos) {
+        subjectVideos.putIfAbsent(video.subjectId, () => []);
+        subjectVideos[video.subjectId]!.add(video);
+      }
+
+      // ✅ Debug logs
+      print("✅ [fetchAllVideos] Total videos: ${allVideos.length}");
+      for (var video in allVideos) {
+        print("• ${video.title} | subjectId: ${video.subjectId} | Paid: ${video.isPaid}");
+      }
+
+      print("✅ Grouped by SubjectId:");
+      subjectVideos.forEach((key, list) {
+        print("• $key => ${list.length} videos");
+      });
+
     } catch (e) {
-      print("Error fetching all videos: $e");
-      videos = [];
+      print("❌ Error fetching all videos: $e");
+      allVideos = [];
     }
 
     isLoading = false;
     notifyListeners();
-
   }
+
+
+  Future<void> fetchBySubjectId(String subjectId) async {
+    isLoading = true;
+    notifyListeners();
+
+    try {
+      final snapshot = await _firestore
+          .collection('videos')
+          .where('subjectId', isEqualTo: subjectId)
+          .orderBy('createdAt', descending: true)
+          .get();
+
+      currentSubjectVideos = snapshot.docs
+          .map((doc) => Video.fromJson(doc.data(), doc.id))
+          .toList();
+
+      // ✅ Debug logs
+      print("✅ [fetchBySubjectId] subjectId: $subjectId");
+      print("Videos found: ${currentSubjectVideos.length}");
+      for (var video in currentSubjectVideos) {
+        print("• ${video.title} | Paid: ${video.isPaid}");
+      }
+
+    } catch (e) {
+      print("❌ Error fetching videos by subjectId: $e");
+      currentSubjectVideos = [];
+    }
+
+    isLoading = false;
+    notifyListeners();
+  }
+
+
+
 
   /// Fetch video by ID
   Future<void> fetchById(String videoId) async {
@@ -74,41 +130,19 @@ class VideoProvider extends ChangeNotifier{
           .orderBy('createdAt', descending: true)
           .get();
 
-      videos = snapshot.docs
+      allVideos = snapshot.docs
           .map((doc) => Video.fromJson(doc.data(), doc.id))
           .toList();
     } catch (e) {
       print("Error fetching videos by chapterId: $e");
-      videos = [];
+      allVideos = [];
     }
 
     isLoading = false;
     notifyListeners();
   }
 
-  /// Fetch videos by subject ID
-  Future<void> fetchBySubjectId(String subjectId) async {
-    isLoading = true;
-    notifyListeners();
 
-    try {
-      final snapshot = await _firestore
-          .collection('videos')
-          .where('subjectId', isEqualTo: subjectId)
-          .orderBy('createdAt', descending: true)
-          .get();
-
-      videos = snapshot.docs
-          .map((doc) => Video.fromJson(doc.data(), doc.id))
-          .toList();
-    } catch (e) {
-      print("Error fetching videos by subjectId: $e");
-      videos = [];
-    }
-
-    isLoading = false;
-    notifyListeners();
-  }
 
   /// Optional: Add, Delete, Clear
 
@@ -130,7 +164,7 @@ class VideoProvider extends ChangeNotifier{
   }
 
   void clearVideos() {
-    videos = [];
+    allVideos = [];
     notifyListeners();
   }
 }

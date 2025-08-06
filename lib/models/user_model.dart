@@ -9,6 +9,7 @@ class AppUser {
   final bool isSubscribed;
   final bool isActive;
   final String profilePicUrl;
+  final String qualification;
 
   AppUser({
     required this.userId,
@@ -19,19 +20,21 @@ class AppUser {
     required this.isSubscribed,
     required this.isActive,
     required this.profilePicUrl,
+    required this.qualification,
   });
 
   // From Firestore document
   factory AppUser.fromJson(Map<String, dynamic> json, String id) {
     return AppUser(
       userId: id,
-      name: json['name'] as String,
-      email: json['email'] as String,
-      phone: json['phone'] as String,
-      createdAt: (json['createdAt'] as Timestamp).toDate(),
-      isSubscribed: json['isSubscribed'] as bool,
-      isActive: json['isActive'] as bool,
-      profilePicUrl: json['profilePicUrl'] as String,
+      name: json['name'] ?? '',
+      email: json['email'] ?? '',
+      phone: json['phone'] ?? '',
+      profilePicUrl: json['profilePicUrl'] ?? '',
+      createdAt: (json['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      isSubscribed: json['isSubscribed'] ?? false,
+      isActive: json['isActive'] ?? true,
+      qualification: json['qualification'] ?? '',
     );
   }
 
@@ -45,6 +48,7 @@ class AppUser {
       'isSubscribed': isSubscribed,
       'isActive': isActive,
       'profilePicUrl': profilePicUrl,
+      'qualification': qualification,
     };
   }
 }

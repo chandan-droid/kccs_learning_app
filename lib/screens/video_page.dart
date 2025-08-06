@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../models/video_model.dart';
+import '../commons/colors.dart';
 
-class VideoPlayerPage extends StatefulWidget {
+class YoutubePlayerPage extends StatefulWidget {
   final Video selectedVideo;
   final List<Video> allVideosInChapter;
 
-  const VideoPlayerPage({
+  const YoutubePlayerPage({
     super.key,
     required this.selectedVideo,
     required this.allVideosInChapter,
   });
 
   @override
-  State<VideoPlayerPage> createState() => _VideoPlayerPageState();
+  State<YoutubePlayerPage> createState() => _YoutubePlayerPageState();
 }
 
-class _VideoPlayerPageState extends State<VideoPlayerPage> {
+class _YoutubePlayerPageState extends State<YoutubePlayerPage> {
   late YoutubePlayerController _controller;
 
   @override
@@ -69,9 +71,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                         style: const TextStyle(fontSize: 12, color: Colors.grey)),
                     const Spacer(),
                     if (widget.selectedVideo.isPaid)
-                      const Chip(label: Text("Paid"), backgroundColor: Colors.redAccent)
+                      const Chip(label: Text("Paid",style: TextStyle(color: Colors.white),), backgroundColor: Colors.redAccent)
                     else
-                      const Chip(label: Text("Free"), backgroundColor: Colors.green),
+                      const Chip(label: Text("Free",style: TextStyle(color: Colors.white)), backgroundColor: Colors.green),
                   ],
                 ),
               ],
@@ -99,7 +101,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => VideoPlayerPage(
+                        builder: (_) => YoutubePlayerPage(
                           selectedVideo: video,
                           allVideosInChapter: widget.allVideosInChapter,
                         ),
@@ -112,6 +114,118 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
           )
         ],
       ),
+    );
+  }
+}
+
+
+
+
+class VideoPage extends StatefulWidget {
+  final String title;
+  final String videoUrl;
+
+  const VideoPage({super.key, required this.title, required this.videoUrl});
+
+  @override
+  State<VideoPage> createState() => _VideoPageState();
+}
+
+class _VideoPageState extends State<VideoPage> {
+  late VideoPlayerController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.network(widget.videoUrl)
+      ..initialize().then((_) => setState(() {}))
+      ..play();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.title),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+      ),
+      body: _controller.value.isInitialized
+          ? SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Video with overlayed play/pause button
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                AspectRatio(
+                  aspectRatio: _controller.value.aspectRatio,
+                  child: VideoPlayer(_controller),
+                ),
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _controller.value.isPlaying
+                          ? _controller.pause()
+                          : _controller.play();
+                    });
+                  },
+                  child: CircleAvatar(
+                    radius: 28,
+                    backgroundColor: Colors.black45,
+                    child: Icon(
+                      _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                      color: Colors.white,
+                      size: 32,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+
+            // Title
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                widget.title,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            // Description
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'This is a brief description of the video lesson. It can include what learners will gain or key takeaways.',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: isDark ? Colors.white70 : Colors.black54,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 24),
+          ],
+        ),
+      )
+          : const Center(child: CircularProgressIndicator()),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:kccs_learning_app/screens/tab_pages/explore_tab.dart';
 import 'package:kccs_learning_app/screens/tab_pages/home_tab.dart';
+import 'package:kccs_learning_app/screens/tab_pages/profile_tab.dart';
 
 import 'main.dart';
 
@@ -18,11 +19,12 @@ class _TabLayoutState extends State<TabLayout> {
   // Define pages for each tab
   final List<Widget> _pages = [
     HomeTabPage(),
-    ExploreTabPage(),
-    HomeTabPage(),
-    HomeTabPage(),
+    //ExploreTabPage(),
+    ProfileTabPage(),
     // MyCoursesPage(),    // Book
     // ProfilePage(),      // Profile
+
+
   ];
 
   @override
@@ -59,7 +61,6 @@ class _TabLayoutState extends State<TabLayout> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.explore), label: 'Explore'),
-          BottomNavigationBarItem(icon: Icon(Icons.book_outlined), label: 'Downloads'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),

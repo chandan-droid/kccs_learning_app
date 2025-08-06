@@ -3,11 +3,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:gram_sanjog/common/theme/theme.dart';
-import 'package:gram_sanjog/controller/auth/auth_controller.dart';
-import 'package:gram_sanjog/view/auth/sign_up_extended_screen.dart';
-import 'package:gram_sanjog/view/auth/sign_up_screen.dart';
-import 'package:gram_sanjog/view/home_page_view.dart';
+import 'package:kccs_learning_app/screens/auth/sign_up_screen.dart';
+import 'package:kccs_learning_app/tab_layout.dart';
+
+import '../../providers/auth_controller.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -20,32 +19,34 @@ class LoginPage extends StatelessWidget {
     final formKey = GlobalKey<FormState>();
 
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: Colors.black,
       body: SafeArea(
         child: Stack(
           children: [
             //back button
-            Positioned(
-              top: 16,
-              left: 32,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade900,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => Get.offAll(const HomePage()),
-                ),
-              ),
-            ),
+            // Positioned(
+            //   top: 16,
+            //   left: 32,
+            //   child: Container(
+            //     decoration: BoxDecoration(
+            //       color: Colors.grey.shade900,
+            //       borderRadius: BorderRadius.circular(12),
+            //       boxShadow: [
+            //         BoxShadow(
+            //           color: Colors.black.withOpacity(0.2),
+            //           blurRadius: 4,
+            //           offset: const Offset(0, 2),
+            //         ),
+            //       ],
+            //     ),
+            //     child: IconButton(
+            //       icon: const Icon(Icons.arrow_back, color: Colors.white),
+            //       onPressed: ()  {
+            //         Get.offAll(TabLayout());
+            //       },
+            //     ),
+            //   ),
+            // ),
         
             //log in form
             Center(
@@ -59,7 +60,7 @@ class LoginPage extends StatelessWidget {
                       // App Logo
                       Container(
                         margin: const EdgeInsets.all(0.8),
-                        child: Image.asset("assets/logo/logo_header.png",height: 50,),
+                        child: Image.asset("assets/logo/logo_trans.png",height: 80,),
                       ),
                       const SizedBox(height: 32),
         
@@ -131,7 +132,7 @@ class LoginPage extends StatelessWidget {
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor:AppColors.highlight,
+                            backgroundColor:Colors.red,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -150,7 +151,7 @@ class LoginPage extends StatelessWidget {
                         },
                         child: const Text(
                           "Don't have an account? Signup",
-                          style: TextStyle(color: AppColors.highlight),
+                          style: TextStyle(color: Colors.red),
                         ),
                       ),
                     ],
