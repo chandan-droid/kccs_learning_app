@@ -2,12 +2,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/chapter_model.dart';
 
-class ChapterService {
-  final CollectionReference chapterRef = FirebaseFirestore.instance.collection('chapters');
+class CategoryService {
+  final CollectionReference chapterRef = FirebaseFirestore.instance.collection('categories');
 
   // Get chapters for a subject
-  Future<List<Chapter>> getChaptersBySubject(String subjectId) async {
-    final snapshot = await chapterRef.where('subjectId', isEqualTo: subjectId).get();
+  Future<List<Chapter>> getCategories() async {
+    final snapshot = await chapterRef.get();
     return snapshot.docs.map((doc) => Chapter.fromJson(doc.data() as Map<String, dynamic>, doc.id)).toList();
   }
 
